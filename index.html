@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f2e9">
+  <title>ListenUp · Lumi đồng hành cùng bạn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="ListenUp trang chủ"><span class="brand-mark">✳</span><span>ListenUp<span class="brand-ai">.ai</span><small>YOUR SAFE SPACE TO GROW</small></span></a>
+      <div class="top-actions"><span class="privacy"><i></i> Không gian chia sẻ riêng tư</span><button class="icon-btn" id="theme-toggle" title="Đổi giao diện">☼</button></div>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="sparkle">✦</span> HELLO, I'M LUMI</div>
+          <h1>Một nơi để bạn<br><em>được lắng nghe.</em></h1>
+          <p class="hero-desc">Xin chào, tớ là Lumi – người bạn AI của ListenUp! Tớ ở đây để lắng nghe mọi câu chuyện cậu đang giữ trong lòng, từ áp lực bài vở, những khúc mắc khó nói cùng ai cho đến nỗi băn khoăn trước ngưỡng cửa chọn tổ hợp môn và ngành nghề tương lai.</p>
+          <div class="hero-note"><span>✧</span> Riêng tư · Không phán xét · Không áp đặt · Cùng tìm giải pháp</div>
+        </div>
+        <div class="mascot-stage is-idle" id="hero-mascot-stage">
+          <div class="orb orb-one"></div><div class="orb orb-two"></div>
+          <img class="mascot" id="hero-mascot" src="lumi.png" alt="Lumi, robot AI thân thiện đang vẫy tay">
+          <div class="speech-float" id="hero-speech">Chào cậu! <span>♡</span></div>
+          <div class="mascot-caption">LUMI <span>•</span> YOUR AI COMPANION</div>
+        </div>
+      </section>
+
+      <section class="choice-section">
+        <div class="section-heading"><div><span class="eyebrow">LET'S START HERE</span><h2>Hôm nay cậu đang gặp vấn đề gì?</h2></div><p>Chọn một mục bên dưới để<br>chúng mình cùng gỡ rối nha.</p></div>
+        <div class="topic-grid" id="topic-selector">
+          <button class="topic-card" data-topic="bullying"><span class="topic-icon pink">♡</span><span class="topic-number">01 / SUPPORT</span><strong>Bạo lực học đường</strong><small>Tớ đang gặp vấn đề hoặc chứng kiến tình huống thiếu an toàn ở trường học.</small><span class="card-arrow">↗</span></button>
+          <button class="topic-card" data-topic="stress"><span class="topic-icon blue">☁</span><span class="topic-number">02 / LISTEN</span><strong>Khúc mắc &amp; suy nghĩ tiêu cực</strong><small>Tớ đang áp lực, bế tắc hoặc có chuyện mâu thuẫn chưa biết chia sẻ cùng ai.</small><span class="card-arrow">↗</span></button>
+          <button class="topic-card" data-topic="career"><span class="topic-icon green">✳</span><span class="topic-number">03 / DISCOVER</span><strong>Định hướng tổ hợp &amp; ngành nghề</strong><small>Tớ đang phân vân chọn tổ hợp môn THPT và ngành nghề phù hợp với bản thân.</small><span class="card-arrow">↗</span></button>
+        </div>
+      </section>
+
+      <section class="workspace hidden" id="workspace">
+        <div class="workspace-heading"><div><span class="eyebrow">LUMI IS HERE FOR YOU</span><h2 id="current-topic-label">Trò chuyện cùng Lumi</h2></div><button class="back-btn" id="btn-back">← Chủ đề khác</button></div>
+        <div class="chat-layout">
+          <aside class="chat-aside" id="chat-aside">
+            <div class="aside-mascot-wrap is-idle" id="aside-mascot-wrap">
+              <div class="aside-halo"></div>
+              <img src="lumi.png" alt="Lumi AI" class="aside-mascot" id="aside-mascot">
+              <span class="aside-sparkle" aria-hidden="true">✦</span>
+            </div>
+            <strong>Lumi</strong>
+            <span class="online" id="aside-status"><i></i> <span id="aside-status-text">Đang lắng nghe</span></span>
+            <p id="aside-mood">Một cuộc trò chuyện nhỏ có thể là bước đầu để mọi thứ rõ ràng hơn.</p>
+            <div class="aside-tip">✦ Không gian ẩn danh: cậu không cần nhập tên thật, trường lớp hay thông tin định danh cá nhân.</div>
+          </aside>
+          <div class="chat-main">
+            <div class="chat-box" id="chat-box" aria-live="polite"></div>
+            <div class="quick-prompts hidden" id="quick-prompts" aria-label="Gợi ý câu hỏi nhanh"></div>
+            <div class="typing hidden" id="typing"><span></span><span></span><span></span> Lumi đang suy nghĩ...</div>
+            <form class="chat-input-form hidden" id="chat-form"><input type="text" id="user-message" placeholder="Viết điều cậu muốn chia sẻ..." autocomplete="off" maxlength="4000" required><button type="submit" class="send-btn" aria-label="Gửi tin nhắn">↑</button></form>
+            <p class="chat-disclaimer">Lumi là AI hỗ trợ tham khảo khách quan, không thay thế vai trò của thầy cô, gia đình hoặc chuyên gia tâm lý.</p>
+          </div>
+        </div>
+        <form class="career-survey hidden" id="career-survey">
+          <div class="survey-intro"><span class="eyebrow">A LITTLE ABOUT YOU</span><h3>Trước tiên, chia sẻ nhanh cùng Lumi nhé</h3><p>Không có câu trả lời đúng hay sai. Nếu còn phân vân, cậu có thể bấm nút bỏ qua bên dưới để làm bài test luôn.</p></div>
+          <div class="form-grid">
+            <label>Môn học bạn đang học khá tốt hoặc yêu thích là gì?
+              <input type="text" id="strong-subjects" placeholder="Ví dụ: Toán, Vật lí, Ngữ văn, Tiếng Anh...">
+            </label>
+            <label>Bạn đang muốn hướng tới ngành nghề hoặc lĩnh vực nào?
+              <input type="text" id="target-field" placeholder="Ví dụ: Công nghệ thông tin, Y dược, Thiết kế, Kinh doanh...">
+            </label>
+          </div>
+          <div class="subject-chips-wrap">
+            <span class="chips-label">Chọn nhanh môn học thế mạnh (nếu có):</span>
+            <div class="subject-chips" id="subject-chips">
+              <button type="button" class="chip-btn" data-subject="Toán">Toán</button>
+              <button type="button" class="chip-btn" data-subject="Ngữ văn">Ngữ văn</button>
+              <button type="button" class="chip-btn" data-subject="Tiếng Anh">Tiếng Anh</button>
+              <button type="button" class="chip-btn" data-subject="Vật lí">Vật lí</button>
+              <button type="button" class="chip-btn" data-subject="Hóa học">Hóa học</button>
+              <button type="button" class="chip-btn" data-subject="Sinh học">Sinh học</button>
+              <button type="button" class="chip-btn" data-subject="Lịch sử">Lịch sử</button>
+              <button type="button" class="chip-btn" data-subject="Địa lí">Địa lí</button>
+              <button type="button" class="chip-btn" data-subject="GDKT & PL">GDKT &amp; PL</button>
+              <button type="button" class="chip-btn" data-subject="Tin học">Tin học</button>
+              <button type="button" class="chip-btn" data-subject="Công nghệ">Công nghệ</button>
+              <button type="button" class="chip-btn" data-subject="Mỹ thuật / Âm nhạc">Mỹ thuật / Âm nhạc</button>
+            </div>
+          </div>
+          <label class="priority-label">Khi chọn tổ hợp môn và ngành nghề, cậu muốn ưu tiên yếu tố nào hơn?</label>
+          <div class="priority-options"><label><input type="radio" name="priority" value="interest"> Mong muốn &amp; sở thích cá nhân</label><label><input type="radio" name="priority" value="strength"> Thế mạnh học tập hiện tại</label><label><input type="radio" name="priority" value="both" checked> Kết hợp cân bằng cả hai</label></div>
+          <div class="survey-actions">
+            <button class="primary-btn" type="submit">Bắt đầu bài khảo sát (15 câu) <span>→</span></button>
+            <button class="text-btn" type="button" id="btn-skip-survey">Cậu còn phân vân? Bỏ qua để làm bài test luôn</button>
+          </div>
+        </form>
+        <form class="riasec-test hidden" id="riasec-test">
+          <div class="survey-intro"><span class="eyebrow">RIASEC · SELF DISCOVERY</span><h3>Khảo sát định hướng tổ hợp &amp; ngành nghề</h3><p>Chọn 1 phương án mô tả đúng nhất với bản thân ở mỗi câu. Bộ khảo sát gồm 15 câu, mất khoảng 2–3 phút.</p></div>
+          <div class="progress-row"><span id="question-progress">0/15 câu đã trả lời</span><div class="progress-track"><span id="progress-fill"></span></div></div>
+          <div id="questions-container"></div>
+          <button class="primary-btn" type="submit" id="riasec-submit" disabled>Xem gợi ý tổ hợp &amp; ngành nghề <span>→</span></button>
+          <p class="survey-footnote">Kết quả dựa trên cơ sở RIASEC, môn học thế mạnh và mong muốn cá nhân — chỉ mang tính định hướng tham khảo, cậu hãy trao đổi thêm với thầy cô và gia đình nhé.</p>
+        </form>
+      </section>
+    </main>
+    <footer><span>ListenUp.ai</span><span>Listen with care. Grow with courage. ✳</span></footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
