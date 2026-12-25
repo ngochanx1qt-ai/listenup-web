@@ -43,7 +43,13 @@
       </section>
 
       <section class="workspace hidden" id="workspace">
-        <div class="workspace-heading"><div><span class="eyebrow">LUMI IS HERE FOR YOU</span><h2 id="current-topic-label">Trò chuyện cùng Lumi</h2></div><button class="back-btn" id="btn-back">← Chủ đề khác</button></div>
+        <div class="workspace-heading">
+          <div><span class="eyebrow">LUMI IS HERE FOR YOU</span><h2 id="current-topic-label">Trò chuyện cùng Lumi</h2></div>
+          <div class="workspace-actions">
+            <button class="direct-admin-inline-btn" id="btn-open-admin-chat-inline" type="button">💬 Nhắn trực tiếp với Admin</button>
+            <button class="back-btn" id="btn-back" type="button">← Chủ đề khác</button>
+          </div>
+        </div>
         <div class="chat-layout">
           <aside class="chat-aside" id="chat-aside">
             <div class="aside-mascot-wrap is-idle" id="aside-mascot-wrap">
@@ -55,6 +61,10 @@
             <span class="online" id="aside-status"><i></i> <span id="aside-status-text">Đang lắng nghe</span></span>
             <p id="aside-mood">Một cuộc trò chuyện nhỏ có thể là bước đầu để mọi thứ rõ ràng hơn.</p>
             <div class="aside-tip">✦ Không gian ẩn danh: cậu không cần nhập tên thật, trường lớp hay thông tin định danh cá nhân.</div>
+            <div class="aside-session-pill" title="Mã phiên bảo mật ẩn danh của bạn">
+              <span>Mã phiên bảo mật</span>
+              <code id="aside-session-id">anon_...</code>
+            </div>
           </aside>
           <div class="chat-main">
             <div class="chat-box" id="chat-box" aria-live="polite"></div>
@@ -109,6 +119,65 @@
     </main>
     <footer><span>ListenUp.ai</span><span>Listen with care. Grow with courage. ✳</span></footer>
   </div>
+
+  <!-- Floating E-Commerce-Style Direct Chat with Admin -->
+  <button class="admin-chat-fab" id="admin-chat-fab" type="button" aria-label="Nhắn tin trực tiếp với Admin">
+    <span class="fab-icon">💬</span>
+    <span class="fab-text">Chat với Admin</span>
+    <span class="fab-badge hidden" id="admin-chat-unread">0</span>
+  </button>
+
+  <section class="admin-chat-widget hidden" id="admin-chat-widget" aria-label="Hỗ trợ trực tiếp cùng Admin">
+    <header class="live-header">
+      <div class="live-header-info">
+        <div class="live-avatar">A</div>
+        <div>
+          <strong>Admin ListenUp</strong>
+          <span class="live-status" id="live-header-status"><i></i> Sẵn sàng kết nối trực tiếp</span>
+        </div>
+      </div>
+      <button class="live-close" id="live-close-btn" type="button" aria-label="Đóng khung chat Admin">✕</button>
+    </header>
+
+    <div class="live-session-bar">
+      <span>🔒 Bảo mật theo mã phiên: <code id="live-session-code">anon_...</code></span>
+      <div class="live-session-actions">
+        <button type="button" id="live-copy-session" title="Sao chép mã phiên">Sao chép</button>
+        <button type="button" id="live-new-session" title="Tạo mã phiên ẩn danh mới">Phiên mới</button>
+      </div>
+    </div>
+
+    <div class="live-body">
+      <form class="live-request-panel" id="live-request-form">
+        <div class="live-intro-box">
+          <strong>Cần trò chuyện trực tiếp với Admin?</strong>
+          <p>Giống như hỗ trợ trực tuyến trên sàn TMĐT, yêu cầu của cậu sẽ được gửi riêng tư theo mã phiên ẩn danh và Admin sẽ phản hồi trực tiếp tại đây.</p>
+        </div>
+        <label>Chủ đề cần hỗ trợ
+          <select id="live-topic-select">
+            <option value="stress">Khúc mắc &amp; suy nghĩ tiêu cực</option>
+            <option value="bullying">Bạo lực học đường</option>
+            <option value="career">Định hướng tổ hợp &amp; ngành nghề</option>
+            <option value="other">Hỗ trợ khác</option>
+          </select>
+        </label>
+        <label>Lời nhắn gửi tới Admin
+          <textarea id="live-request-note" rows="3" maxlength="2000" placeholder="Ví dụ: Tớ muốn trao đổi trực tiếp với Admin về vấn đề ở lớp..." required></textarea>
+        </label>
+        <button class="live-submit-btn" type="submit" id="live-request-btn">Yêu cầu nhắn tin với Admin →</button>
+      </form>
+
+      <div class="live-thread-panel hidden" id="live-thread-panel">
+        <div class="live-status-banner" id="live-status-banner">⏳ Đã gửi yêu cầu — Đang chờ Admin tiếp nhận</div>
+        <div class="live-messages" id="live-messages" aria-live="polite"></div>
+        <form class="live-reply-form" id="live-reply-form">
+          <input type="text" id="live-reply-input" placeholder="Nhập tin nhắn gửi Admin..." autocomplete="off" maxlength="4000" required>
+          <button type="submit" id="live-reply-btn" aria-label="Gửi tin nhắn cho Admin">↑</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <script src="script.js"></script>
 </body>
 </html>

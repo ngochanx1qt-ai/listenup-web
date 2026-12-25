@@ -1,7 +1,7 @@
 {
   "name": "listenup-stem",
-  "version": "2.0.0",
-  "description": "ListenUp with Lumi AI companion and RIASEC assessment",
+  "version": "2.1.0",
+  "description": "ListenUp with Lumi AI companion, RIASEC assessment, and session-secured Admin live chat",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

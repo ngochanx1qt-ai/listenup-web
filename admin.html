@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>ListenUp · Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}:root{--ink:#34352f;--muted:#85857b;--cream:#f7f4ed;--paper:#fffefa;--line:#e9e4d9;--sage:#e5ecdf;--green:#718768;--green-dark:#52684b;--pink:#f5e5e2;--blue:#e5edf2;--lav:#eeeaf6;--shadow:0 12px 35px #625c4810}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.layout{max-width:1440px;margin:auto;padding:0 34px}.topbar{min-height:82px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font:800 20px Manrope}.brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:14px;background:#e2eadb;color:#657c5d;font-size:25px}.brand small{display:block;font:700 8px 'DM Sans';letter-spacing:1.8px;color:#929287;margin-top:5px}.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.status{padding:8px 13px;background:#e9eee4;color:#657b5d;border-radius:30px;font-size:11px;font-weight:700}.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7c9d70;margin-right:7px}.session-chip{padding:7px 11px;background:#f3f1e8;border:1px solid var(--line);border-radius:10px;font-size:11px;color:#5f6558}.logout,.ghost{border:1px solid var(--line);background:var(--paper);border-radius:11px;padding:9px 13px;color:#62685b;font-weight:700;font-size:12px}.ghost.active{background:#e6eee0;border-color:#9bb38f;color:#41573a}.page{padding:28px 0 60px}.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap}.eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#829176}.welcome h1{font:800 29px Manrope;margin:8px 0 5px;letter-spacing:-.8px}.welcome p{margin:0;color:var(--muted);font-size:13px}.welcome-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.date-label{font-size:11px;color:var(--muted);background:#fffefa;border:1px solid var(--line);padding:10px 13px;border-radius:11px}.refresh{background:var(--green);color:#fff;border:0;border-radius:11px;padding:11px 15px;font-size:12px;font-weight:700}
+    .server-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 17px;padding:11px 14px;background:#f7eee2;border:1px solid #eddfc9;border-radius:12px;color:#7a6242;font-size:11.5px;line-height:1.5}.server-bar.is-ok{background:#ecf2e7;border-color:#d5e2cb;color:#4c6643}.server-bar.is-err{background:#f8e8e6;border-color:#ebd0cc;color:#99534b}.server-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.server-controls input{border:1px solid var(--line);background:#fffefa;border-radius:8px;padding:6px 10px;font-size:11px;min-width:255px;color:var(--ink)}.server-controls button{border:1px solid var(--line);background:#fffefa;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;color:#55634e}
+    .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}.stat-card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.stat-card{padding:18px 18px;min-height:122px}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:700}.stat-icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:16px}.i-green{background:var(--sage)}.i-pink{background:var(--pink)}.i-blue{background:var(--blue)}.i-lav{background:var(--lav)}.i-amber{background:#f6ecd8}.stat-value{font:800 28px Manrope;margin:10px 0 3px}.stat-note{font-size:10px;color:#a09f94}
+
+    /* Live Chat E-Commerce Inbox */
+    .inbox-panel{margin-bottom:20px;overflow:hidden;padding:0}
+    .inbox-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .inbox-head-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .inbox-badge{background:#d76a5d;color:#fff;font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px}
+    .inbox-filters{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+    .pill-btn{border:1px solid var(--line);background:#faf9f4;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;color:#62685b}
+    .pill-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+    .inbox-search{border:1px solid var(--line);background:#fffefa;border-radius:9px;padding:7px 11px;font-size:11px;width:200px;outline:none}
+    .inbox-grid{display:grid;grid-template-columns:340px 1fr;min-height:470px;max-height:600px}
+    .thread-list{border-right:1px solid var(--line);overflow-y:auto;background:#fbfaf5}
+    .thread-item{width:100%;text-align:left;border:0;border-bottom:1px solid #f0ede5;background:transparent;padding:13px 15px;display:flex;flex-direction:column;gap:6px;transition:background .15s}
+    .thread-item:hover{background:#f3f2ea}
+    .thread-item.active{background:#e9f0e3;border-left:3px solid var(--green)}
+    .thread-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .thread-sid{font:700 12px 'DM Sans';color:#383c33;word-break:break-all}
+    .thread-unread{min-width:19px;height:19px;padding:0 6px;border-radius:999px;background:#d76a5d;color:#fff;font-size:10px;font-weight:800;display:inline-grid;place-items:center}
+    .thread-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;color:#8e8d83}
+    .thread-preview{font-size:11.5px;color:#5a5b53;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .status-pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:9.5px;font-weight:800}
+    .st-waiting{background:#fae9d7;color:#a56527}.st-active{background:#e3efe0;color:#4a6f40}.st-closed{background:#ecebe5;color:#78776e}
+    .chat-room{display:flex;flex-direction:column;min-height:0;background:var(--paper)}
+    .chat-room-empty{flex:1;display:grid;place-items:center;padding:30px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
+    .room-header{padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fcfbf7}
+    .room-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .room-title code{background:#edf2e8;color:#465f3e;padding:4px 8px;border-radius:7px;font-weight:700;font-size:12px}
+    .room-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .mini-btn{border:1px solid var(--line);background:#fffefa;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;color:#5a6255}
+    .mini-btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+    .room-context{padding:11px 18px;background:#f5f6ef;border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.6;max-height:160px;overflow-y:auto}
+    .room-messages{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:#fffefa}
+    .chat-bubble{max-width:78%;padding:10px 13px;border-radius:14px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+    .chat-bubble.user{align-self:flex-start;background:#f1f2ea;border:1px solid var(--line);border-bottom-left-radius:4px}
+    .chat-bubble.admin{align-self:flex-end;background:#e3ecd9;color:#2f3a2b;border-bottom-right-radius:4px}
+    .chat-bubble.system{align-self:center;max-width:92%;background:#f7f5ee;color:#848378;font-size:10.5px;padding:5px 11px;border-radius:999px;text-align:center}
+    .bubble-meta{display:flex;justify-content:space-between;gap:12px;font-size:9.5px;font-weight:800;color:#7a8572;margin-bottom:4px}
+    .quick-replies{padding:8px 14px;border-top:1px solid #f0ede5;display:flex;gap:6px;flex-wrap:wrap;background:#fbfaf6}
+    .quick-replies button{border:1px solid var(--line);background:#fffefa;border-radius:999px;padding:5px 10px;font-size:10.5px;color:#5a6553}
+    .room-composer{padding:11px 14px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:flex-end;background:#fffefa}
+    .room-composer textarea{flex:1;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:12.5px;resize:none;min-height:42px;max-height:110px;outline-color:#7c9772;background:#fffefa}
+    .room-composer button{border:0;border-radius:11px;background:var(--green);color:#fff;padding:11px 16px;font-size:12px;font-weight:700;flex-shrink:0}
+
+    .content-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:17px;margin-bottom:18px}.panel{padding:20px}.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.panel h2{font:800 16px Manrope;margin:0}.sub{font-size:10px;color:var(--muted);margin-top:5px}.topic-list{display:grid;gap:16px}.topic-row{display:grid;grid-template-columns:160px 1fr 38px;gap:12px;align-items:center}.topic-name{font-size:11px;font-weight:700}.bar-track{height:9px;border-radius:20px;background:#f0eee7;overflow:hidden}.bar-fill{height:100%;border-radius:20px;background:#91a587;width:0;transition:width .3s}.topic-row:nth-child(2) .bar-fill{background:#9aafc0}.topic-row:nth-child(3) .bar-fill{background:#c5a49c}.topic-count{text-align:right;font-size:11px;font-weight:800;color:#77786f}.topic-legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:19px;color:var(--muted);font-size:10px}.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#91a587}.legend-dot.blue{background:#9aafc0}.legend-dot.pink{background:#c5a49c}.mini-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.mini-box{background:#f8f7f1;border-radius:13px;padding:14px}.mini-box span{font-size:10px;color:var(--muted)}.mini-box strong{display:block;font:800 21px Manrope;margin-top:7px}.mini-box small{font-size:10px;color:#9a9a90}.table-panel{padding:0;overflow:hidden}.table-head{padding:20px 20px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters input,.filters select{border:1px solid var(--line);background:#fffefa;border-radius:9px;padding:9px 11px;font-size:11px;color:var(--ink);outline:none}.filters input{width:210px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{text-align:left;padding:13px 16px;border-top:1px solid #f0ede5;font-size:11.5px;vertical-align:top}th{font-size:9px;letter-spacing:1px;color:#929287;background:#fbfaf6}td{color:#5d5e56}td strong{color:#41433c}.msg-cell{max-width:460px;white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}.masked-text{filter:blur(5px);transition:filter .15s;cursor:pointer}.masked-text:hover,.masked-text.revealed{filter:none}.tag{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf1e8;color:#6b805f;font-size:9px;font-weight:700}.tag.pink{background:#f7eae7;color:#a8756c}.tag.blue{background:#eaf0f4;color:#6c8799}.empty{padding:28px;text-align:center;color:#99998e;font-size:12px}.table-foot{padding:12px 18px;color:#99998e;font-size:10px;border-top:1px solid #f0ede5}.footer{display:flex;justify-content:space-between;padding:20px 0;color:#a09f94;font-size:10px}
+    .login-screen{position:fixed;inset:0;background:#f7f4ed;z-index:20;display:grid;place-items:center;padding:20px;overflow-y:auto}.login-card{width:min(440px,100%);background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 20px 70px #625c4818;text-align:center}.login-card img{width:96px;height:96px;object-fit:contain}.login-card h1{font:800 23px Manrope;margin:8px 0}.login-card p{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 18px}.login-card label{display:block;text-align:left;font-size:11px;font-weight:700;margin:11px 0 6px}.login-card input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fffefa;outline:none}.login-presets{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.login-presets button{border:1px solid var(--line);background:#faf9f4;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:700;color:#5a6653}.login-submit{width:100%;margin-top:17px;padding:12px;border:0;border-radius:10px;background:var(--green);color:white;font-weight:800}.login-error{font-size:11px;color:#b36d64;margin-top:12px;min-height:16px}.hidden{display:none!important}
+    @media(max-width:1080px){.stats{grid-template-columns:repeat(3,1fr)}.inbox-grid{grid-template-columns:280px 1fr}}
+    @media(max-width:900px){.layout{padding:0 20px}.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}.inbox-grid{grid-template-columns:1fr;max-height:none}.thread-list{max-height:240px;border-right:0;border-bottom:1px solid var(--line)}.chat-room{min-height:420px}}
+    @media(max-width:560px){.layout{padding:0 14px}.status{display:none}.stats{gap:9px}.stat-card{padding:14px;min-height:112px}.stat-value{font-size:24px}.topic-row{grid-template-columns:112px 1fr 28px;gap:8px}.panel{padding:15px}.filters{width:100%}.filters input{flex:1;width:100%}.date-label{display:none}.footer{gap:10px;flex-direction:column}.server-controls input{min-width:100%}}
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="login-screen">
+    <form class="login-card" id="login-form">
+      <img src="lumi.png" alt="Lumi" onerror="this.style.display='none'">
+      <div class="eyebrow">LISTENUP.AI · ADMIN PORTAL</div>
+      <h1>Chào mừng trở lại!</h1>
+      <p>Đăng nhập để tổng hợp dữ liệu và trò chuyện trực tiếp với người gửi qua mã phiên bảo mật.</p>
+      <label for="login-server-url">Máy chủ kết nối dữ liệu</label>
+      <input id="login-server-url" type="url" placeholder="https://listenup-lumi.onrender.com" required>
+      <div class="login-presets">
+        <button type="button" data-url="https://listenup-lumi.onrender.com">Web Render (listenup-lumi)</button>
+        <button type="button" id="btn-use-origin">Origin hiện tại</button>
+        <button type="button" data-url="http://localhost:3000">Localhost:3000</button>
+      </div>
+      <label for="admin-email">Email quản trị</label>
+      <input id="admin-email" type="email" autocomplete="username" placeholder="admin@example.com" required>
+      <label for="admin-password">Mật khẩu</label>
+      <input id="admin-password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+      <button class="login-submit" type="submit" id="login-button">Đăng nhập quản trị →</button>
+      <div class="login-error" id="login-error" role="alert"></div>
+    </form>
+  </section>
+
+  <div class="layout">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">✳</span><span>ListenUp<span style="color:#829678">.ai</span><small>ADMINISTRATION SPACE</small></span></a>
+      <div class="top-right">
+        <span class="session-chip">🔒 Phiên QT: <strong id="admin-session-code">—</strong></span>
+        <button class="ghost" id="privacy-toggle" type="button" title="Che mờ nội dung trên màn hình nếu có người đứng cạnh">👁 Bảo vệ màn hình: Tắt</button>
+        <span class="status"><i></i> ADMIN PORTAL</span>
+        <button class="logout" id="logout-button" type="button">Đăng xuất ↗</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="welcome">
+        <div>
+          <div class="eyebrow">OVERVIEW · LISTENUP DASHBOARD</div>
+          <h1>Tổng quan &amp; Hỗ trợ trực tiếp</h1>
+          <p>Dữ liệu từ web ListenUp được đồng bộ theo mã phiên ẩn danh, hiển thị nội dung tin nhắn và phản hồi 1-1.</p>
+        </div>
+        <div class="welcome-right">
+          <span class="date-label" id="today-label"></span>
+          <button class="refresh" id="refresh-button" type="button">↻ Làm mới dữ liệu</button>
+        </div>
+      </div>
+
+      <div class="server-bar" id="connection-bar">
+        <span id="connection-notice">Đang kết nối máy chủ quản trị...</span>
+        <div class="server-controls">
+          <input id="server-url-input" type="url" aria-label="Địa chỉ máy chủ API">
+          <button id="save-server-btn" type="button">Kết nối URL này</button>
+          <button id="preset-render-btn" type="button">Dùng listenup-lumi.onrender.com</button>
+        </div>
+      </div>
+
+      <section class="stats">
+        <article class="stat-card"><div class="stat-top"><span>Phiên ẩn danh</span><span class="stat-icon i-green">♙</span></div><div class="stat-value" id="stat-sessions">—</div><div class="stat-note">Tổng mã phiên bảo mật</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Tổng tin nhắn</span><span class="stat-icon i-pink">♡</span></div><div class="stat-value" id="stat-messages">—</div><div class="stat-note">AI Lumi &amp; chat trực tiếp</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Bài khảo sát</span><span class="stat-icon i-blue">✳</span></div><div class="stat-value" id="stat-assessments">—</div><div class="stat-note">Kết quả RIASEC đã lưu</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Phiên hôm nay</span><span class="stat-icon i-lav">⌁</span></div><div class="stat-value" id="stat-today">—</div><div class="stat-note">Phiên mới trong ngày</div></article>
+        <article class="stat-card"><div class="stat-top"><span>Chờ Admin trả lời</span><span class="stat-icon i-amber">💬</span></div><div class="stat-value" id="stat-waiting">—</div><div class="stat-note" id="stat-waiting-note">Tin nhắn chưa đọc</div></article>
+      </section>
+
+      <!-- E-commerce-style Direct Live Chat Inbox -->
+      <section class="panel inbox-panel" id="live-chat-panel">
+        <div class="inbox-head">
+          <div class="inbox-head-title">
+            <div>
+              <h2>Hộp thư nhắn tin trực tiếp (Người gửi ↔ Admin)</h2>
+              <div class="sub">Các phiên yêu cầu gặp trực tiếp Admin hiển thị theo thời gian thực</div>
+            </div>
+            <span class="inbox-badge hidden" id="inbox-unread-badge">0 mới</span>
+          </div>
+          <div class="inbox-filters">
+            <button type="button" class="pill-btn active" data-status="">Tất cả</button>
+            <button type="button" class="pill-btn" data-status="waiting">Chờ trả lời</button>
+            <button type="button" class="pill-btn" data-status="active">Đang hỗ trợ</button>
+            <button type="button" class="pill-btn" data-status="closed">Đã đóng</button>
+            <input id="thread-search" class="inbox-search" type="search" placeholder="Tìm mã phiên / nội dung...">
+          </div>
+        </div>
+
+        <div class="inbox-grid">
+          <div class="thread-list" id="thread-list">
+            <div class="empty">Chưa có yêu cầu nhắn tin trực tiếp nào.</div>
+          </div>
+
+          <div class="chat-room" id="chat-room">
+            <div class="chat-room-empty" id="chat-room-empty">
+              <div>
+                <strong>Chọn một mã phiên bên trái để xem nội dung tin nhắn và trả lời</strong><br>
+                Khi người dùng trên web bấm <em>"Chat với Admin"</em> và gửi yêu cầu, hội thoại sẽ xuất hiện tại đây.
+              </div>
+            </div>
+
+            <div class="hidden" id="chat-room-active" style="display:flex;flex-direction:column;height:100%;min-height:0">
+              <div class="room-header">
+                <div class="room-title">
+                  <span>Mã phiên:</span>
+                  <code id="room-session-id">—</code>
+                  <span class="tag" id="room-topic-tag">—</span>
+                  <span class="status-pill st-waiting" id="room-status-pill">—</span>
+                </div>
+                <div class="room-actions">
+                  <button type="button" class="mini-btn" id="btn-toggle-context">Hồ sơ Lumi &amp; RIASEC</button>
+                  <button type="button" class="mini-btn primary" id="btn-accept-thread">Tiếp nhận</button>
+                  <button type="button" class="mini-btn" id="btn-close-thread">Đóng phiên</button>
+                </div>
+              </div>
+
+              <div class="room-context hidden" id="room-context"></div>
+              <div class="room-messages" id="room-messages"></div>
+
+              <div class="quick-replies">
+                <button type="button" data-reply="Chào cậu, Admin ListenUp đã nhận được tin nhắn và đang lắng nghe cậu đây. Cậu cứ chia sẻ thoải mái nhé!">Chào &amp; tiếp nhận</button>
+                <button type="button" data-reply="Cảm ơn cậu đã tin tưởng kể cho Admin. Hiện tại cậu có đang ở nơi an toàn không?">Hỏi mức độ an toàn</button>
+                <button type="button" data-reply="Nếu tình huống đang khẩn cấp, cậu hãy báo ngay cho thầy cô chủ nhiệm, gia đình hoặc người lớn đáng tin cậy gần nhất nhé.">Nhắc kết nối khẩn cấp</button>
+              </div>
+
+              <form class="room-composer" id="admin-reply-form">
+                <textarea id="admin-reply-input" rows="2" maxlength="4000" placeholder="Nhập câu trả lời gửi trực tiếp cho người dùng (Enter để gửi, Shift+Enter xuống dòng)..." required></textarea>
+                <button type="submit" id="admin-reply-btn">Gửi trả lời ↵</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel"><div class="panel-head"><div><h2>Phân bố chủ đề tư vấn</h2><div class="sub">Số lượt tin nhắn theo từng chủ đề</div></div></div><div class="topic-list"><div class="topic-row"><div class="topic-name">Bạo lực học đường</div><div class="bar-track"><div class="bar-fill" id="bar-bullying"></div></div><div class="topic-count" id="count-bullying">—</div></div><div class="topic-row"><div class="topic-name">Khúc mắc &amp; suy nghĩ</div><div class="bar-track"><div class="bar-fill" id="bar-stress"></div></div><div class="topic-count" id="count-stress">—</div></div><div class="topic-row"><div class="topic-name">Định hướng nghề nghiệp</div><div class="bar-track"><div class="bar-fill" id="bar-career"></div></div><div class="topic-count" id="count-career">—</div></div></div><div class="topic-legend"><span><i class="legend-dot"></i>Bạo lực học đường</span><span><i class="legend-dot blue"></i>Khúc mắc</span><span><i class="legend-dot pink"></i>Định hướng</span></div></article>
+        <article class="panel"><div class="panel-head"><div><h2>Tổng hợp khảo sát RIASEC</h2><div class="sub">Các nhóm tính cách được ghi nhận nhiều nhất</div></div></div><div class="mini-summary"><div class="mini-box"><span>Mã RIASEC phổ biến</span><strong id="top-riasec">—</strong><small>Nhóm nổi trội</small></div><div class="mini-box"><span>Ưu tiên sở thích</span><strong id="priority-interest">—</strong><small>interest</small></div><div class="mini-box"><span>Ưu tiên thế mạnh</span><strong id="priority-strength">—</strong><small>strength</small></div><div class="mini-box"><span>Kết hợp cả hai</span><strong id="priority-both">—</strong><small>both</small></div></div></article>
+      </section>
+
+      <section class="panel table-panel" style="margin-bottom:18px">
+        <div class="table-head">
+          <div><h2>Nội dung tin nhắn &amp; hoạt động gần đây</h2><div class="sub">Hiển thị đầy đủ nội dung theo mã phiên bảo mật (ẩn danh người gửi)</div></div>
+          <div class="filters">
+            <input id="log-search" type="search" placeholder="Tìm theo mã phiên / nội dung...">
+            <select id="topic-filter">
+              <option value="">Tất cả chủ đề</option>
+              <option value="bullying">Bạo lực học đường</option>
+              <option value="stress">Khúc mắc &amp; suy nghĩ</option>
+              <option value="career">Định hướng nghề nghiệp</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>MÃ PHIÊN</th><th>CHỦ ĐỀ</th><th>NGƯỜI GỬI</th><th>NỘI DUNG TIN NHẮN</th><th>THỜI GIAN</th><th>THAO TÁC</th></tr></thead>
+            <tbody id="logs-body"><tr><td colspan="6" class="empty">Chưa có dữ liệu. Đăng nhập để kết nối API quản trị.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-foot" id="logs-foot">Hiển thị tối đa 100 bản ghi gần nhất.</div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="table-head"><div><h2>Kết quả định hướng nghề nghiệp</h2><div class="sub">Dữ liệu khảo sát và gợi ý tổ hợp môn</div></div></div>
+        <div class="table-wrap"><table><thead><tr><th>MÃ PHIÊN</th><th>MÃ RIASEC</th><th>MÔN THẾ MẠNH</th><th>LĨNH VỰC QUAN TÂM</th><th>TỔ HỢP GỢI Ý</th><th>NGÀY TẠO</th></tr></thead><tbody id="assessments-body"><tr><td colspan="6" class="empty">Chưa có dữ liệu khảo sát.</td></tr></tbody></table></div>
+        <div class="table-foot">Chỉ hiển thị dữ liệu ẩn danh theo mã phiên, không lưu thông tin định danh học sinh.</div>
+      </section>
+    </main>
+    <footer class="footer"><span>© ListenUp.ai · Admin Dashboard</span><span>Listen with care. Grow with courage. ✳</span></footer>
+  </div>
+
+<script>
+  const RENDER_ORIGIN = "https://listenup-lumi.onrender.com";
+  const STORAGE_ORIGIN_KEY = "listenup_admin_api_origin";
+  const STORAGE_TOKEN_KEY = "listenup_admin_token";
+  const STORAGE_ADM_SID_KEY = "listenup_admin_session_code";
+
+  function detectDefaultOrigin() {
+    const saved = localStorage.getItem(STORAGE_ORIGIN_KEY);
+    if (saved) return saved.replace(/\/+$/, "");
+    if (window.location.hostname === "listenup-lumi.onrender.com") {
+      return window.location.origin;
+    }
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+        return RENDER_ORIGIN;
+      }
+      return window.location.origin;
+    }
+    return RENDER_ORIGIN;
+  }
+
+  let apiOrigin = detectDefaultOrigin();
+  let adminToken = sessionStorage.getItem(STORAGE_TOKEN_KEY) || "";
+  let adminSessionCode = sessionStorage.getItem(STORAGE_ADM_SID_KEY) || "—";
+  let allLogs = [];
+  let allThreads = [];
+  let threadStatusFilter = "";
+  let selectedSessionId = "";
+  let privacyMask = false;
+  let pollTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+  const TOPIC_MAP = {
+    bullying: "Bạo lực học đường",
+    stress: "Khúc mắc & suy nghĩ",
+    career: "Định hướng nghề nghiệp",
+    other: "Hỗ trợ trực tiếp"
+  };
+
+  $("today-label").textContent = new Intl.DateTimeFormat("vi-VN", {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).format(new Date());
+
+  function syncServerInputs() {
+    $("login-server-url").value = apiOrigin;
+    $("server-url-input").value = apiOrigin;
+  }
+
+  function setApiOrigin(url) {
+    const cleaned = String(url || "").trim().replace(/\/+$/, "");
+    if (!/^https?:\/\/.+/i.test(cleaned)) {
+      throw new Error("URL máy chủ phải bắt đầu bằng http:// hoặc https://");
+    }
+    apiOrigin = cleaned;
+    localStorage.setItem(STORAGE_ORIGIN_KEY, apiOrigin);
+    syncServerInputs();
+  }
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function fmtDate(value) {
+    if (!value) return "—";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? esc(value) : d.toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(`${apiOrigin}/api/admin${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`,
+        ...options.headers
+      }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      forceLogout("Phiên đăng nhập quản trị đã hết hạn. Vui lòng đăng nhập lại.");
+      throw new Error(data.error || "Phiên hết hạn.");
+    }
+    if (!response.ok) throw new Error(data.error || `Lỗi máy chủ (${response.status})`);
+    return data;
+  }
+
+  function forceLogout(msg = "") {
+    clearInterval(pollTimer);
+    adminToken = "";
+    adminSessionCode = "—";
+    sessionStorage.removeItem(STORAGE_TOKEN_KEY);
+    sessionStorage.removeItem(STORAGE_ADM_SID_KEY);
+    $("admin-session-code").textContent = "—";
+    $("login-screen").classList.remove("hidden");
+    $("login-error").textContent = msg;
+  }
+
+  function setNum(id, value) {
+    $(id).textContent = Number(value || 0).toLocaleString("vi-VN");
+  }
+
+  // Login presets
+  document.querySelectorAll(".login-presets button[data-url]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setApiOrigin(btn.dataset.url);
+    });
+  });
+
+  $("btn-use-origin").addEventListener("click", () => {
+    if (window.location.protocol.startsWith("http")) {
+      setApiOrigin(window.location.origin);
+    } else {
+      setApiOrigin(RENDER_ORIGIN);
+    }
+  });
+
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("login-error").textContent = "";
+    $("login-button").disabled = true;
+    $("login-button").textContent = "Đang xác thực...";
+    try {
+      setApiOrigin($("login-server-url").value);
+      const response = await fetch(`${apiOrigin}/api/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: $("admin-email").value.trim(),
+          password: $("admin-password").value
+        })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.token) {
+        throw new Error(data.error || "Không thể đăng nhập. Kiểm tra API quản trị hoặc URL máy chủ.");
+      }
+      adminToken = data.token;
+      adminSessionCode = data.adminSessionCode || "adm_active";
+      sessionStorage.setItem(STORAGE_TOKEN_KEY, adminToken);
+      sessionStorage.setItem(STORAGE_ADM_SID_KEY, adminSessionCode);
+      $("admin-session-code").textContent = adminSessionCode;
+      $("login-screen").classList.add("hidden");
+      await loadDashboard();
+      startAutoPoll();
+    } catch (err) {
+      $("login-error").textContent = err.message;
+    } finally {
+      $("login-button").disabled = false;
+      $("login-button").textContent = "Đăng nhập quản trị →";
+    }
+  });
+
+  $("save-server-btn").addEventListener("click", async () => {
+    try {
+      setApiOrigin($("server-url-input").value);
+      await loadDashboard();
+    } catch (err) {
+      $("connection-bar").className = "server-bar is-err";
+      $("connection-notice").textContent = err.message;
+    }
+  });
+
+  $("preset-render-btn").addEventListener("click", async () => {
+    setApiOrigin(RENDER_ORIGIN);
+    await loadDashboard();
+  });
+
+  $("privacy-toggle").addEventListener("click", () => {
+    privacyMask = !privacyMask;
+    $("privacy-toggle").classList.toggle("active", privacyMask);
+    $("privacy-toggle").textContent = privacyMask ? "🔒 Bảo vệ màn hình: Bật" : "👁 Bảo vệ màn hình: Tắt";
+    filterLogs();
+  });
+
+  function renderLogs(logs) {
+    allLogs = Array.isArray(logs) ? logs : [];
+    filterLogs();
+  }
+
+  function filterLogs() {
+    const q = $("log-search").value.trim().toLowerCase();
+    const topic = $("topic-filter").value;
+    const rows = allLogs
+      .filter(
+        (x) =>
+          (!topic || x.topic === topic) &&
+          (!q || `${x.session_id} ${x.message_content} ${x.sender}`.toLowerCase().includes(q))
+      )
+      .slice(0, 100);
+
+    $("logs-body").innerHTML = rows.length
+      ? rows
+          .map((x) => {
+            const tag = x.topic === "bullying" ? "pink" : x.topic === "career" ? "blue" : "";
+            const name = TOPIC_MAP[x.topic] || x.topic;
+            const senderLabel = x.sender === "lumi" ? "Lumi AI" : "Người gửi (HS)";
+            const maskCls = privacyMask ? "masked-text" : "";
+            return `<tr>
+              <td><strong>${esc(x.session_id)}</strong></td>
+              <td><span class="tag ${tag}">${esc(name)}</span></td>
+              <td>${senderLabel}</td>
+              <td class="msg-cell ${maskCls}" title="Bấm để xem rõ khi bật bảo vệ màn hình">${esc(x.message_content || "")}</td>
+              <td>${fmtDate(x.created_at)}</td>
+              <td><button type="button" class="mini-btn" data-open-sid="${esc(x.session_id)}">Mở hộp thư ↗</button></td>
+            </tr>`;
+          })
+          .join("")
+      : '<tr><td colspan="6" class="empty">Không tìm thấy bản ghi phù hợp.</td></tr>';
+
+    $("logs-foot").textContent = `Hiển thị ${rows.length} / ${allLogs.length} bản ghi gần nhất.`;
+  }
+
+  $("logs-body").addEventListener("click", (e) => {
+    const masked = e.target.closest(".masked-text");
+    if (masked) masked.classList.toggle("revealed");
+    const openBtn = e.target.closest("button[data-open-sid]");
+    if (openBtn) {
+      openSessionInRoom(openBtn.dataset.openSid);
+      $("live-chat-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  function renderAssessments(items) {
+    $("assessments-body").innerHTML = items?.length
+      ? items
+          .map(
+            (x) => `<tr>
+              <td><strong>${esc(x.session_id)}</strong></td>
+              <td><span class="tag">${esc(x.riasec_code)}</span></td>
+              <td>${esc(x.strong_subjects || "Chưa xác định")}</td>
+              <td>${esc(x.desired_field || "Chưa xác định")}</td>
+              <td>${esc(x.suggested_combinations || "—")}</td>
+              <td>${fmtDate(x.created_at)}</td>
+            </tr>`
+          )
+          .join("")
+      : '<tr><td colspan="6" class="empty">Chưa có kết quả khảo sát.</td></tr>';
+  }
+
+  // ---------- Live Chat Inbox Logic ----------
+
+  function statusBadgeInfo(status) {
+    if (status === "active") return { cls: "st-active", label: "Đang hỗ trợ" };
+    if (status === "closed") return { cls: "st-closed", label: "Đã đóng" };
+    return { cls: "st-waiting", label: "Chờ trả lời" };
+  }
+
+  function renderThreadList() {
+    const q = $("thread-search").value.trim().toLowerCase();
+    const filtered = allThreads.filter((t) => {
+      if (threadStatusFilter && t.status !== threadStatusFilter) return false;
+      if (!q) return true;
+      return `${t.session_id} ${t.last_message || ""} ${t.request_note || ""}`.toLowerCase().includes(q);
+    });
+
+    const totalUnread = allThreads.reduce((acc, t) => acc + Number(t.unread_for_admin || 0), 0);
+    const badge = $("inbox-unread-badge");
+    if (totalUnread > 0) {
+      badge.textContent = `${totalUnread} tin mới`;
+      badge.classList.remove("hidden");
+    } else {
+      badge.classList.add("hidden");
+    }
+
+    const listEl = $("thread-list");
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="empty">Chưa có hội thoại nào khớp bộ lọc.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map((t) => {
+        const st = statusBadgeInfo(t.status);
+        const activeCls = t.session_id === selectedSessionId ? "active" : "";
+        const unread = Number(t.unread_for_admin || 0);
+        const prefix = t.last_sender === "admin" ? "Admin: " : t.last_sender === "user" ? "Người gửi: " : "";
+        const preview = t.last_message || t.request_note || "Yêu cầu kết nối trực tiếp";
+        return `<button type="button" class="thread-item ${activeCls}" data-sid="${esc(t.session_id)}">
+          <div class="thread-top">
+            <span class="thread-sid">${esc(t.session_id)}</span>
+            ${unread > 0 ? `<span class="thread-unread">${unread}</span>` : ""}
+          </div>
+          <div class="thread-meta">
+            <span class="status-pill ${st.cls}">${st.label}</span>
+            <span>${esc(TOPIC_MAP[t.topic] || t.topic)} · ${fmtDate(t.last_message_at)}</span>
+          </div>
+          <div class="thread-preview">${esc(prefix + preview)}</div>
+        </button>`;
+      })
+      .join("");
+  }
+
+  $("thread-list").addEventListener("click", (e) => {
+    const item = e.target.closest(".thread-item[data-sid]");
+    if (item) openSessionInRoom(item.dataset.sid);
+  });
+
+  document.querySelectorAll(".inbox-filters .pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".inbox-filters .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      threadStatusFilter = btn.dataset.status || "";
+      renderThreadList();
+    });
+  });
+
+  $("thread-search").addEventListener("input", renderThreadList);
+
+  async function openSessionInRoom(sid, markRead = true) {
+    selectedSessionId = sid;
+    renderThreadList();
+    $("chat-room-empty").classList.add("hidden");
+    $("chat-room-active").classList.remove("hidden");
+    $("room-session-id").textContent = sid;
+
+    try {
+      const data = await api(`/live-chat/${encodeURIComponent(sid)}?markRead=${markRead ? "1" : "0"}`);
+      const thread = data.thread || { session_id: sid, topic: "other", status: "waiting" };
+      const st = statusBadgeInfo(thread.status);
+
+      $("room-topic-tag").textContent = TOPIC_MAP[thread.topic] || thread.topic || "Hỗ trợ";
+      $("room-status-pill").className = `status-pill ${st.cls}`;
+      $("room-status-pill").textContent = st.label;
+
+      // Render context drawer (AI logs + RIASEC assessment)
+      const ctxParts = [];
+      if (data.assessment) {
+        const a = data.assessment;
+        ctxParts.push(
+          `<div><strong>RIASEC (${esc(a.riasec_code)}):</strong> Môn mạnh: ${esc(a.strong_subjects)} · Quan tâm: ${esc(a.desired_field)} · Tổ hợp gợi ý: ${esc(a.suggested_combinations)}</div>`
+        );
+      }
+      if (data.aiLogs?.length) {
+        const logHtml = data.aiLogs
+          .slice(-6)
+          .map((l) => `<div><strong>${l.sender === "lumi" ? "Lumi" : "Người gửi"}:</strong> ${esc(l.message_content)}</div>`)
+          .join("");
+        ctxParts.push(`<div style="margin-top:6px"><strong>Trò chuyện Lumi gần đây:</strong>${logHtml}</div>`);
+      }
+      $("room-context").innerHTML = ctxParts.length
+        ? ctxParts.join("")
+        : "<em>Phiên này chưa có lịch sử chat Lumi hoặc khảo sát RIASEC.</em>";
+
+      // Render direct messages
+      const box = $("room-messages");
+      const stickBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 65;
+      const msgs = data.messages || [];
+      box.innerHTML = msgs.length
+        ? msgs
+            .map((m) => {
+              if (m.sender === "system") {
+                return `<div class="chat-bubble system">${esc(m.message_content)} · ${fmtDate(m.created_at)}</div>`;
+              }
+              const who = m.sender === "admin" ? "Admin (Bạn)" : `Người gửi (${esc(sid)})`;
+              return `<div class="chat-bubble ${m.sender}">
+                <div class="bubble-meta"><span>${who}</span><span>${fmtDate(m.created_at)}</span></div>
+                <div>${esc(m.message_content)}</div>
+              </div>`;
+            })
+            .join("")
+        : '<div class="empty">Chưa có tin nhắn trực tiếp nào trong phiên này. Hãy gửi lời chào để bắt đầu trò chuyện!</div>';
+
+      if (stickBottom || msgs.length <= 4) {
+        box.scrollTop = box.scrollHeight;
+      }
+
+      if (markRead) {
+        const target = allThreads.find((t) => t.session_id === sid);
+        if (target) target.unread_for_admin = 0;
+        renderThreadList();
+      }
+    } catch (err) {
+      $("room-messages").innerHTML = `<div class="empty">Không tải được hội thoại: ${esc(err.message)}</div>`;
+    }
+  }
+
+  $("btn-toggle-context").addEventListener("click", () => {
+    $("room-context").classList.toggle("hidden");
+  });
+
+  async function updateThreadStatus(status) {
+    if (!selectedSessionId) return;
+    try {
+      await api(`/live-chat/${encodeURIComponent(selectedSessionId)}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status })
+      });
+      await refreshThreadsAndRoom(false);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  $("btn-accept-thread").addEventListener("click", () => updateThreadStatus("active"));
+  $("btn-close-thread").addEventListener("click", () => updateThreadStatus("closed"));
+
+  document.querySelectorAll(".quick-replies button[data-reply]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $("admin-reply-input").value = btn.dataset.reply;
+      $("admin-reply-input").focus();
+    });
+  });
+
+  $("admin-reply-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      $("admin-reply-form").requestSubmit();
+    }
+  });
+
+  $("admin-reply-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!selectedSessionId) return;
+    const input = $("admin-reply-input");
+    const content = input.value.trim();
+    if (!content) return;
+
+    const btn = $("admin-reply-btn");
+    btn.disabled = true;
+    input.value = "";
+    try {
+      await api(`/live-chat/${encodeURIComponent(selectedSessionId)}/reply`, {
+        method: "POST",
+        body: JSON.stringify({ content })
+      });
+      await refreshThreadsAndRoom(true);
+    } catch (err) {
+      input.value = content;
+      alert(err.message);
+    } finally {
+      btn.disabled = false;
+      input.focus();
+    }
+  });
+
+  async function refreshThreadsAndRoom(markRead = false) {
+    const threadsData = await api("/live-chat/threads");
+    allThreads = threadsData.items || [];
+    renderThreadList();
+    if (selectedSessionId) {
+      await openSessionInRoom(selectedSessionId, markRead);
+    }
+  }
+
+  async function loadDashboard() {
+    $("connection-bar").className = "server-bar";
+    $("connection-notice").textContent = `Đang tải dữ liệu từ ${apiOrigin}...`;
+    try {
+      const [overview, logs, assessments, threadsData] = await Promise.all([
+        api("/overview"),
+        api("/logs?limit=100"),
+        api("/assessments?limit=50"),
+        api("/live-chat/threads")
+      ]);
+
+      setNum("stat-sessions", overview.totalSessions);
+      setNum("stat-messages", overview.totalMessages);
+      setNum("stat-assessments", overview.totalAssessments);
+      setNum("stat-today", overview.sessionsToday ?? overview.todaySessions);
+      setNum("stat-waiting", Number(overview.waitingThreads || 0) + Number(overview.unreadAdminMessages || 0));
+      $("stat-waiting-note").textContent = `${Number(overview.waitingThreads || 0)} phiên chờ · ${Number(overview.unreadAdminMessages || 0)} tin chưa đọc`;
+
+      const topics = overview.topicCounts || {};
+      const max = Math.max(1, ...["bullying", "stress", "career"].map((k) => Number(topics[k] || 0)));
+      ["bullying", "stress", "career"].forEach((k) => {
+        $(`count-${k}`).textContent = Number(topics[k] || 0).toLocaleString("vi-VN");
+        $(`bar-${k}`).style.width = `${(Number(topics[k] || 0) / max) * 100}%`;
+      });
+
+      $("top-riasec").textContent = overview.topRiasec || "—";
+      const priorities = overview.priorityCounts || {};
+      setNum("priority-interest", priorities.interest);
+      setNum("priority-strength", priorities.strength);
+      setNum("priority-both", priorities.both);
+
+      renderLogs(logs.items || logs.logs || []);
+      renderAssessments(assessments.items || []);
+
+      allThreads = threadsData.items || [];
+      renderThreadList();
+      if (!selectedSessionId && allThreads.length) {
+        await openSessionInRoom(allThreads[0].session_id, false);
+      } else if (selectedSessionId) {
+        await openSessionInRoom(selectedSessionId, false);
+      }
+
+      $("connection-bar").className = "server-bar is-ok";
+      $("connection-notice").textContent = `Đã kết nối thành công tới ${apiOrigin} · Dữ liệu bảo mật theo mã phiên.`;
+    } catch (err) {
+      $("connection-bar").className = "server-bar is-err";
+      $("connection-notice").textContent = `Chưa tải được dữ liệu từ ${apiOrigin}: ${err.message}`;
+    }
+  }
+
+  function startAutoPoll() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (!adminToken || document.hidden) return;
+      refreshThreadsAndRoom(false).catch(() => {});
+    }, 3500);
+  }
+
+  $("refresh-button").addEventListener("click", loadDashboard);
+  $("log-search").addEventListener("input", filterLogs);
+  $("topic-filter").addEventListener("change", filterLogs);
+  $("logout-button").addEventListener("click", () => {
+    $("login-form").reset();
+    syncServerInputs();
+    forceLogout("");
+  });
+
+  syncServerInputs();
+  if (adminToken) {
+    $("admin-session-code").textContent = adminSessionCode;
+    $("login-screen").classList.add("hidden");
+    loadDashboard();
+    startAutoPoll();
+  }
+</script>
+</body>
+</html>

@@ -1,6 +1,45 @@
-const API = "/api";
-const sessionId = "anon_" + crypto.randomUUID().replaceAll("-", "").slice(0, 24);
+const API = window.location.protocol === "file:"
+  ? "https://listenup-lumi.onrender.com/api"
+  : "/api";
+
+const STORAGE_SID_KEY = "listenup_session_id";
+const STORAGE_TOK_KEY = "listenup_session_token";
+
+function generateRandomId(prefix, len) {
+  const bytes = new Uint8Array(Math.ceil(len / 2));
+  crypto.getRandomValues(bytes);
+  return prefix + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").slice(0, len);
+}
+
+function loadOrCreateSession() {
+  let sid = localStorage.getItem(STORAGE_SID_KEY);
+  let tok = localStorage.getItem(STORAGE_TOK_KEY);
+  if (!sid || !/^[a-zA-Z0-9_-]{6,32}$/.test(sid)) {
+    sid = generateRandomId("anon_", 24);
+    localStorage.setItem(STORAGE_SID_KEY, sid);
+  }
+  if (!tok || tok.length < 16) {
+    tok = generateRandomId("tok_", 32);
+    localStorage.setItem(STORAGE_TOK_KEY, tok);
+  }
+  return { sid, tok };
+}
+
+let { sid: sessionId, tok: sessionToken } = loadOrCreateSession();
 const $ = (id) => document.getElementById(id);
+
+function sessionHeaders(extra = {}) {
+  return {
+    "Content-Type": "application/json",
+    "X-Session-Token": sessionToken,
+    ...extra
+  };
+}
+
+function renderSessionBadges() {
+  if ($("aside-session-id")) $("aside-session-id").textContent = sessionId;
+  if ($("live-session-code")) $("live-session-code").textContent = sessionId;
+}
 
 let currentTopic = "";
 let conversationHistory = [];
@@ -8,6 +47,8 @@ let surveyData = { strongSubjects: "", targetField: "", priority: "both", skippe
 let latestAssessment = null;
 let mascotTimer = null;
 let listenDebounce = null;
+let livePollTimer = null;
+let currentLiveThread = null;
 
 const topicNames = {
   bullying: "Bạo lực học đường",
@@ -366,7 +407,7 @@ async function saveMessage(sender, content) {
   try {
     await fetch(`${API}/messages`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: sessionHeaders(),
       body: JSON.stringify({ sessionId, topic: currentTopic, sender, content })
     });
   } catch (e) {
@@ -488,7 +529,7 @@ $("chat-form").addEventListener("submit", async (e) => {
   try {
     const response = await fetch(`${API}/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: sessionHeaders(),
       body: JSON.stringify({
         sessionId,
         topic: currentTopic,
@@ -516,7 +557,6 @@ $("chat-form").addEventListener("submit", async (e) => {
     input.focus();
   }
 });
-
 
 function syncSubjectChipsFromInput() {
   const raw = ($("strong-subjects").value || "").toLowerCase();
@@ -774,7 +814,7 @@ $("riasec-test").addEventListener("submit", async (e) => {
   try {
     await fetch(`${API}/career-results`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: sessionHeaders(),
       body: JSON.stringify({
         sessionId,
         surveyData,
@@ -791,3 +831,222 @@ $("riasec-test").addEventListener("submit", async (e) => {
 
   $("chat-form").scrollIntoView({ behavior: "smooth", block: "center" });
 });
+
+// ---------- E-Commerce Style Direct Live Chat with Admin ----------
+
+function formatShortTime(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function isLiveWidgetOpen() {
+  return !$("admin-chat-widget").classList.contains("hidden");
+}
+
+function updateUnreadBadge(count) {
+  const badge = $("admin-chat-unread");
+  const num = Number(count || 0);
+  if (num > 0 && !isLiveWidgetOpen()) {
+    badge.textContent = num > 9 ? "9+" : String(num);
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+}
+
+function renderLiveThread(thread, messages) {
+  currentLiveThread = thread;
+  const hasThread = Boolean(thread);
+
+  $("live-request-form").classList.toggle("hidden", hasThread);
+  $("live-thread-panel").classList.toggle("hidden", !hasThread);
+
+  const headerStatus = $("live-header-status");
+  if (!hasThread) {
+    headerStatus.innerHTML = "<i></i> Sẵn sàng kết nối trực tiếp";
+    updateUnreadBadge(0);
+    return;
+  }
+
+  const banner = $("live-status-banner");
+  banner.classList.remove("is-active", "is-closed");
+
+  if (thread.status === "active") {
+    headerStatus.innerHTML = "<i></i> Admin đang hỗ trợ trực tiếp";
+    banner.textContent = "🟢 Admin đã tiếp nhận — Cậu có thể nhắn tin trực tiếp tại đây";
+    banner.classList.add("is-active");
+  } else if (thread.status === "closed") {
+    headerStatus.innerHTML = "<i></i> Phiên hỗ trợ đã hoàn tất";
+    banner.textContent = "✓ Phiên hỗ trợ đã đóng — Gửi tin nhắn mới để mở lại nếu cần";
+    banner.classList.add("is-closed");
+  } else {
+    headerStatus.innerHTML = "<i></i> Đang chờ Admin tiếp nhận";
+    banner.textContent = "⏳ Đã gửi yêu cầu — Admin sẽ phản hồi sớm nhất theo mã phiên";
+  }
+
+  updateUnreadBadge(thread.unread_for_user);
+
+  const box = $("live-messages");
+  const shouldStickBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = "";
+
+  (messages || []).forEach((m) => {
+    const item = document.createElement("div");
+    item.className = `live-msg ${m.sender}`;
+
+    if (m.sender !== "system") {
+      const meta = document.createElement("div");
+      meta.className = "live-msg-meta";
+      const who = document.createElement("span");
+      who.textContent = m.sender === "admin" ? "ADMIN" : "BẠN";
+      const time = document.createElement("span");
+      time.textContent = formatShortTime(m.created_at);
+      meta.append(who, time);
+      item.appendChild(meta);
+    }
+
+    const text = document.createElement("div");
+    text.textContent = m.message_content;
+    item.appendChild(text);
+    box.appendChild(item);
+  });
+
+  if (shouldStickBottom || box.children.length <= 3) {
+    box.scrollTop = box.scrollHeight;
+  }
+}
+
+async function fetchLiveChat(markRead = isLiveWidgetOpen()) {
+  try {
+    const res = await fetch(
+      `${API}/live-chat/messages?sessionId=${encodeURIComponent(sessionId)}&markRead=${markRead ? "1" : "0"}`,
+      { headers: { "X-Session-Token": sessionToken } }
+    );
+    if (!res.ok) return;
+    const data = await res.json();
+    renderLiveThread(data.thread, data.messages);
+  } catch (e) {
+    console.warn("Không đồng bộ được live chat:", e.message);
+  }
+}
+
+function startLivePolling() {
+  clearInterval(livePollTimer);
+  livePollTimer = setInterval(() => {
+    if (isLiveWidgetOpen() || currentLiveThread) {
+      fetchLiveChat(isLiveWidgetOpen());
+    }
+  }, 3000);
+}
+
+function openLiveWidget(preferredTopic = "") {
+  if (preferredTopic && $("live-topic-select")) {
+    $("live-topic-select").value = preferredTopic;
+  }
+  $("admin-chat-widget").classList.remove("hidden");
+  updateUnreadBadge(0);
+  fetchLiveChat(true);
+  startLivePolling();
+}
+
+$("admin-chat-fab").addEventListener("click", () => {
+  if (isLiveWidgetOpen()) {
+    $("admin-chat-widget").classList.add("hidden");
+  } else {
+    openLiveWidget(currentTopic);
+  }
+});
+
+if ($("btn-open-admin-chat-inline")) {
+  $("btn-open-admin-chat-inline").addEventListener("click", () => openLiveWidget(currentTopic));
+}
+
+$("live-close-btn").addEventListener("click", () => {
+  $("admin-chat-widget").classList.add("hidden");
+});
+
+$("live-copy-session").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(sessionId);
+    $("live-copy-session").textContent = "Đã chép";
+    setTimeout(() => {
+      $("live-copy-session").textContent = "Sao chép";
+    }, 1500);
+  } catch {
+    prompt("Mã phiên bảo mật của bạn:", sessionId);
+  }
+});
+
+$("live-new-session").addEventListener("click", () => {
+  if (!confirm("Tạo mã phiên ẩn danh mới? Lịch sử chat trực tiếp với Admin ở mã phiên cũ sẽ được tách riêng để bảo mật.")) {
+    return;
+  }
+  sessionId = generateRandomId("anon_", 24);
+  sessionToken = generateRandomId("tok_", 32);
+  localStorage.setItem(STORAGE_SID_KEY, sessionId);
+  localStorage.setItem(STORAGE_TOK_KEY, sessionToken);
+  renderSessionBadges();
+  renderLiveThread(null, []);
+});
+
+$("live-request-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("live-request-btn");
+  const note = $("live-request-note").value.trim();
+  const topic = $("live-topic-select").value;
+  if (!note) return;
+
+  btn.disabled = true;
+  btn.textContent = "Đang gửi yêu cầu...";
+  try {
+    const res = await fetch(`${API}/live-chat/request`, {
+      method: "POST",
+      headers: sessionHeaders(),
+      body: JSON.stringify({ sessionId, topic, message: note })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Không gửi được yêu cầu.");
+    $("live-request-note").value = "";
+    renderLiveThread(data.thread, data.messages);
+    startLivePolling();
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Yêu cầu nhắn tin với Admin →";
+  }
+});
+
+$("live-reply-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("live-reply-input");
+  const content = input.value.trim();
+  if (!content) return;
+
+  const btn = $("live-reply-btn");
+  btn.disabled = true;
+  input.value = "";
+
+  try {
+    const res = await fetch(`${API}/live-chat/messages`, {
+      method: "POST",
+      headers: sessionHeaders(),
+      body: JSON.stringify({ sessionId, topic: currentLiveThread?.topic || currentTopic || "other", content })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Không gửi được tin nhắn.");
+    await fetchLiveChat(true);
+  } catch (err) {
+    input.value = content;
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+});
+
+renderSessionBadges();
+fetchLiveChat(false);
+startLivePolling();
