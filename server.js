@@ -389,7 +389,21 @@ app.post("/api/chat", async (req, res) => {
     } catch (dbErr) {
       console.warn("Bỏ qua đọc ngữ cảnh DB:", dbErr.message);
     }
-
+    // Chặn từ khóa nguy hiểm và trả về thẳng đường dây nóng (không chờ AI)
+    const DANGER_KEYWORDS = [
+      "tự tử", "tự sát", "muốn chết", "không muốn sống", "kết thúc cuộc đời",
+      "rạch tay", "nhảy lầu", "uống thuốc ngủ", "làm hại bản thân", "tự làm đau",
+      "giết", "trả thù", "đánh chết", "mang dao", "làm hại người khác"
+    ];
+    const lowerMsg = String(message || "").toLowerCase();
+    if (DANGER_KEYWORDS.some(kw => lowerMsg.includes(kw))) {
+      const reply =
+        "⚠️ Mình nhận thấy bạn đang có suy nghĩ làm tổn thương bản thân hoặc người khác. Hãy gọi ngay cho các đường dây nóng miễn phí dưới đây để được lắng nghe và hỗ trợ kịp thời:\n\n" +
+        "📞 Tổng đài Quốc gia Bảo vệ Trẻ em: 111 (Miễn phí, hoạt động 24/7)\n" +
+        "📞 Đường dây nóng hỗ trợ tâm lý: 1800 599 920 (Miễn phí)\n" +
+        "🚑 Cấp cứu khẩn cấp: 115 hoặc Công an: 113";
+      return res.json({ reply });
+    }
     if (!process.env.GEMINI_API_KEY) {
       return res.status(503).json({ error: "Chưa cấu hình GEMINI_API_KEY trong file .env." });
     }

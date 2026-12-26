@@ -154,7 +154,7 @@
         </div>
 
         <div class="inbox-grid">
-          <div class="thread-list" id="thread-list">
+          <div class="thread-list" id="thread-list" style="max-height: 540px; overflow-y: auto; padding-right: 4px;"></div>
             <div class="empty">Chưa có yêu cầu nhắn tin trực tiếp nào.</div>
           </div>
 
@@ -777,28 +777,39 @@
     } catch (e) {}
   }
 
+  function triggerAlert(element, text, matched, label) {
+    element.style.border = "2px solid #dc2626";
+    element.style.background = "#fef2f2";
+
+    if (!alertedSet.has(text)) {
+      alertedSet.add(text);
+      const banner = document.getElementById("urgent-alert-banner");
+      const detail = document.getElementById("urgent-alert-detail");
+      if (banner && detail) {
+        detail.innerText = `[${label}] Phát hiện từ khóa "${matched}": "${text.slice(0, 90)}..."`;
+        banner.style.display = "flex";
+      }
+      playAlertBeep();
+    }
+  }
+
   setInterval(() => {
+    // 1. Quét từng mục tin nhắn trong cột hộp thư bên trái (#thread-list)
+    const threadItems = document.querySelectorAll("#thread-list > div");
+    threadItems.forEach(item => {
+      const text = item.innerText || "";
+      if (!text || text.includes("Admin:") || text.includes("Chưa có yêu cầu")) return;
+      const matched = DANGER_KEYWORDS.find(kw => text.toLowerCase().includes(kw));
+      if (matched) triggerAlert(item, text, matched, "Hộp thư ngoài");
+    });
+
+    // 2. Quét bong bóng tin nhắn bên trong phòng chat đang mở
     const bubbles = document.querySelectorAll(".chat-bubble");
     bubbles.forEach(bubble => {
       if (bubble.classList.contains("admin")) return;
-
       const text = bubble.innerText || "";
-      const lowerText = text.toLowerCase();
-      const matched = DANGER_KEYWORDS.find(kw => lowerText.includes(kw));
-
-      if (matched && !alertedSet.has(text)) {
-        alertedSet.add(text);
-        bubble.style.border = "2px solid #dc2626";
-        bubble.style.background = "#fef2f2";
-
-        const banner = document.getElementById("urgent-alert-banner");
-        const detail = document.getElementById("urgent-alert-detail");
-        if (banner && detail) {
-          detail.innerText = `Phát hiện từ khóa "${matched}" trong tin nhắn: "${text.slice(0, 100)}..."`;
-          banner.style.display = "flex";
-        }
-        playAlertBeep();
-      }
+      const matched = DANGER_KEYWORDS.find(kw => text.toLowerCase().includes(kw));
+      if (matched) triggerAlert(bubble, text, matched, "Trong phòng chat");
     });
   }, 2000);
 })();
